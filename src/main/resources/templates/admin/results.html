@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Results')}"></head>
+<body>
+<nav th:replace="~{fragments :: navAdmin}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>Final Results</h1>
+    <p class="muted" th:if="${results.isEmpty()}">No thesis yet.</p>
+
+    <div class="card" th:each="r : ${results}">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+                <h3 style="margin:0" th:text="${r.thesis().student.name}"></h3>
+                <span class="muted" th:text="'Supervisor: ' + ${r.thesis().supervisor.name} + ' | ' + ${r.thesis().title}"></span>
+            </div>
+            <div style="text-align:right">
+                <b style="font-size:26px;color:#4f46e5" th:text="${r.percentage()} + '%'"></b><br>
+                <span class="muted" th:text="${r.obtained()} + ' / ' + ${r.total()}"></span>
+            </div>
+        </div>
+        <table style="margin-top:12px">
+            <tr><th>Milestone</th><th>Marks</th><th>Status</th></tr>
+            <tr th:each="row : ${r.rows()}">
+                <td th:text="${row.title()}"></td>
+                <td th:text="${row.marks() != null ? row.marks() + ' / ' + row.total() : '- / ' + row.total()}"></td>
+                <td><span class="badge" th:classappend="'badge-' + ${row.status().name().toLowerCase()}" th:text="${row.status().label()}"></span></td>
+            </tr>
+        </table>
+        <div style="margin-top:12px">
+            <span class="badge badge-approved" th:if="${r.result() != null}"
+                  th:text="'Published | Grade ' + ${r.result().grade}">Result published</span>
+            <form th:if="${r.ready()}" th:action="@{/admin/results/{id}/generate(id=${r.thesis().id})}" method="post" style="display:inline">
+                <button class="btn green" type="submit" th:text="${r.result() == null ? 'Generate final result' : 'Re-generate'}"></button>
+            </form>
+            <span class="muted" th:unless="${r.ready()}">Not ready: all milestones must be approved.</span>
+        </div>
+    </div>
+</main>
+</body>
+</html>
