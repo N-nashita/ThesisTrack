@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Review')}"></head>
+<body>
+<nav th:replace="~{fragments :: navSupervisor}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <a th:href="@{/supervisor/thesis/{id}(id=${view.submission().milestone.thesis.id})}">&larr; Back to thesis</a>
+    <h1 th:text="${view.submission().milestone.title}"></h1>
+    <p class="muted"
+       th:text="${view.submission().milestone.thesis.student.name} + ' | Max marks: ' + ${view.submission().milestone.totalMarks}"></p>
+
+    <div class="card">
+        <h3>Report</h3>
+        <p th:text="'Version ' + ${view.submission().version} + ' | ' + ${view.submission().originalName}"></p>
+        <a class="btn" th:href="@{/submissions/{id}/download(id=${view.submission().id})}">Download report</a>
+    </div>
+
+    <div class="card">
+        <h3>Your review</h3>
+        <form th:action="@{/supervisor/submissions/{id}/review(id=${view.submission().id})}" method="post">
+            <input type="hidden" name="thesisId" th:value="${view.submission().milestone.thesis.id}">
+            <div class="two">
+                <div>
+                    <label>Remark</label>
+                    <select name="remark" required>
+                        <option th:each="r : ${remarks}" th:value="${r}" th:text="${r.label()}"
+                                th:selected="${view.evaluation() != null and view.evaluation().remarks == r}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label th:text="'Marks (0 to ' + ${view.submission().milestone.totalMarks} + ')'"></label>
+                    <input type="number" name="marks" min="0" th:max="${view.submission().milestone.totalMarks}"
+                           th:value="${view.evaluation() != null ? view.evaluation().marks : ''}">
+                </div>
+            </div>
+            <label>Comments / correction instructions</label>
+            <textarea name="comments" rows="4" th:text="${view.evaluation() != null ? view.evaluation().comments : ''}"></textarea>
+            <button class="btn green" type="submit" name="decision" value="APPROVE">Approve</button>
+            <button class="btn red" type="submit" name="decision" value="REVISION">Request revision</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Submission history</h3>
+        <table>
+            <tr><th>Version</th><th>Submitted</th><th>Remark</th><th>Marks</th><th>Decision</th></tr>
+            <tr th:each="h : ${view.history()}">
+                <td th:text="${h.submission().version}"></td>
+                <td th:text="${#temporals.format(h.submission().submittedAt, 'dd MMM yyyy HH:mm')}"></td>
+                <td th:text="${h.evaluation() != null ? h.evaluation().remarks.label() : '-'}"></td>
+                <td th:text="${h.evaluation() != null and h.evaluation().marks != null ? h.evaluation().marks : '-'}"></td>
+                <td th:text="${h.evaluation() != null ? h.evaluation().reviewStatus.label() : 'Not reviewed'}"></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>
