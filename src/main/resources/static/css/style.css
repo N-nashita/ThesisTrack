@@ -1,6 +1,6 @@
 :root{
     --p1:#4f46e5; --p2:#7c3aed;
-    --grad:linear-gradient(135deg,#4f46e5,#7c3aed);
+    --grad:linear-gradient(135deg, #2b22ae, #5c28a8);
     --txt:#1f2937; --muted:#6b7280; --line:#e5e7eb;
 }
 *{box-sizing:border-box}
@@ -11,11 +11,11 @@ body{
 }
 
 /* navbar */
-.nav{background:var(--grad);padding:14px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(79,70,229,.25)}
+.nav{background:linear-gradient(135deg, #1a314e, #2d3b51);padding:14px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .nav .brand{font-weight:700;color:#fff;margin-right:auto;font-size:19px}
-.nav a{color:#e0e7ff;text-decoration:none;font-size:14px}
+.nav a{color:#d1d5db;text-decoration:none;font-size:14px}
 .nav a:hover{color:#fff}
-.nav .btn.light{background:rgba(255,255,255,.2);color:#fff}
+.nav .btn.light{background:rgba(255,255,255,.15);color:#fff}
 
 /* layout */
 .container{max-width:1000px;margin:28px auto;padding:0 16px}
@@ -71,6 +71,6 @@ details summary{cursor:pointer;color:var(--p1);font-size:13px}
 .profile-head h3{margin:0}
 
 /* login page */
-.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--grad);padding:16px}
-.login-box{width:100%;max-width:380px;margin:0;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef0ff 0%,#f7f4ff 45%,#fdf2f8 100%) fixed;padding:16px}
+.login-box{width:100%;max-width:380px;margin:0;box-shadow:0 8px 30px rgba(79,70,229,.12)}
 .login-box h1{text-align:center}
