@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Thesis')}"></head>
+<body>
+<nav th:replace="~{fragments :: navStudent}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="card" th:if="${view == null}">
+        <h1>Welcome</h1>
+        <p class="muted">A supervisor has not been assigned to you yet. Please wait for the admin.</p>
+    </div>
+
+    <th:block th:if="${view != null}">
+        <h1 th:text="${view.thesis().title}"></h1>
+        <p class="muted" th:text="'Research area: ' + ${view.thesis().researchArea}"></p>
+
+        <div class="card" th:if="${view.result() != null}" style="border-color:#16a34a">
+            <h3>🎓 Final Result</h3>
+            <div class="grid" style="margin:0">
+                <div class="stat"><b th:text="${view.result().obtainedMarks}"></b><span>Obtained marks</span></div>
+                <div class="stat"><b th:text="${view.result().totalMarks}"></b><span>Total marks</span></div>
+                <div class="stat"><b th:text="${view.result().percentage} + '%'"></b><span>Percentage</span></div>
+                <div class="stat"><b th:text="${view.result().grade}"></b><span>Grade</span></div>
+                <div class="stat"><b th:text="${view.result().status}" style="font-size:18px"></b><span>Status</span></div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card stat"><b th:text="${view.total()}">0</b><span>Total milestones</span></div>
+            <div class="card stat"><b th:text="${view.completed()}">0</b><span>Completed</span></div>
+            <div class="card stat"><b th:text="${view.pending()}">0</b><span>Pending</span></div>
+            <div class="card stat">
+                <b th:text="${view.progress()} + '%'">0%</b><span>Overall progress</span>
+                <div class="bar" style="margin-top:8px"><i th:style="'width:' + ${view.progress()} + '%'"></i></div>
+            </div>
+        </div>
+
+        <div class="two">
+            <div class="card">
+                <h3>Supervisor</h3>
+                <p><b th:text="${view.thesis().supervisor.name}"></b><br>
+                    <span class="muted" th:text="${view.thesis().supervisor.email}"></span><br>
+                    <span class="muted" th:text="'Interest: ' + ${view.supervisorInterest()}"></span></p>
+            </div>
+            <div class="card">
+                <h3>Next meeting</h3>
+                <p th:if="${view.meeting() != null}"
+                   th:text="${#temporals.format(view.meeting().meetingDate, 'EEE, dd MMM yyyy')} + ' at ' + ${view.meeting().meetingTime}"></p>
+                <p class="muted" th:if="${view.meeting() == null}">No meeting scheduled yet.</p>
+            </div>
+        </div>
+
+        <h1>Milestones</h1>
+        <p class="muted" th:if="${view.milestones().isEmpty()}">Your supervisor has not created any milestone yet.</p>
+
+        <div class="card" th:each="row : ${view.milestones()}">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0" th:text="${row.milestone().title}"></h3>
+                <span class="badge" th:classappend="'badge-' + ${row.milestone().status.name().toLowerCase()}"
+                      th:text="${row.milestone().status.label()}"></span>
+            </div>
+            <p th:text="${row.milestone().description}"></p>
+            <p class="muted" th:text="'Deadline: ' + ${#temporals.format(row.milestone().deadline, 'dd MMM yyyy')}"></p>
+
+            <form th:if="${row.canSubmit()}" method="post" enctype="multipart/form-data"
+                  th:action="@{/student/milestones/{id}/submit(id=${row.milestone().id},_csrf=${_csrf.token})}">
+                <label th:text="${row.history().isEmpty() ? 'Upload report (PDF, DOC, DOCX)' : 'Upload revised report'}"></label>
+                <input type="file" name="file" accept=".pdf,.doc,.docx" required>
+                <button class="btn" type="submit">Submit</button>
+            </form>
+
+            <table th:unless="${row.history().isEmpty()}">
+                <tr><th>Version</th><th>Submitted</th><th>Remark</th><th>Comments</th><th>Review</th></tr>
+                <tr th:each="h : ${row.history()}">
+                    <td th:text="'v' + ${h.version()}"></td>
+                    <td th:text="${#temporals.format(h.submittedAt(), 'dd MMM yyyy HH:mm')}"></td>
+                    <td th:text="${h.remarks() != null ? h.remarks() : '-'}"></td>
+                    <td th:text="${h.comments() != null ? h.comments() : '-'}"></td>
+                    <td th:text="${h.reviewStatus() != null ? h.reviewStatus() : 'Waiting for review'}"></td>
+                </tr>
+            </table>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>
