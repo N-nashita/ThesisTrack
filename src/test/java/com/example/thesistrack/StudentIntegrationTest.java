@@ -35,7 +35,7 @@ class StudentIntegrationTest {
     @Test
     void anonymous_cannotDownloadReports() throws Exception {
         mvc.perform(get("/submissions/1/download"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(status().isUnauthorized());
+
     }
 }
