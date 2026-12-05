@@ -33,9 +33,8 @@ class SupervisorIntegrationTest {
     }
 
     @Test
-    void anonymous_isRedirectedToLogin() throws Exception {
+    void anonymous_isUnauthorized() throws Exception {
         mvc.perform(get("/supervisor/dashboard"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(status().isUnauthorized());
     }
 }
