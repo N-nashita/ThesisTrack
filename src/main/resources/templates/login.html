@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Login')}"></head>
-<body>
+<body class="login-page">
 <div class="login-box card">
-    <h1 style="text-align:center">📘 ThesisTrack</h1>
+    <h1>📘 ThesisTrack</h1>
     <p class="muted" style="text-align:center">Thesis Progress Tracking System</p>
     <div class="alert err" th:if="${param.error}">Invalid email or password</div>
     <div class="alert ok" th:if="${param.logout}">You have been logged out</div>
