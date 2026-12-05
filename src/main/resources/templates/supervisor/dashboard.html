@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Students')}"></head>
+<body>
+<nav th:replace="~{fragments :: navSupervisor}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>My Students</h1>
+    <div class="card">
+        <p class="muted" th:if="${advisees.isEmpty()}">No student assigned to you yet.</p>
+        <table th:unless="${advisees.isEmpty()}">
+            <tr><th>Student</th><th>Thesis</th><th>Area</th><th>Progress</th><th></th></tr>
+            <tr th:each="a : ${advisees}">
+                <td th:text="${a.thesis().student.name}"></td>
+                <td th:text="${a.thesis().title}"></td>
+                <td th:text="${a.thesis().researchArea}"></td>
+                <td>
+                    <div class="bar"><i th:style="'width:' + ${a.percent()} + '%'"></i></div>
+                    <small class="muted" th:text="${a.approved()} + ' / ' + ${a.total()} + ' approved'"></small>
+                </td>
+                <td><a class="btn light" th:href="@{/supervisor/thesis/{id}(id=${a.thesis().id})}">Open</a></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>
