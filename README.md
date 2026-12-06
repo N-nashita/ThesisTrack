@@ -26,16 +26,16 @@ ThesisTrack/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/thesistrack/
-│   │   │   ├── config/                # Security, grading, and data seeding
-│   │   │   ├── controller/            # Web and REST controllers
-│   │   │   ├── dto/                   # Request and response objects
-│   │   │   ├── exception/             # Application exceptions and handlers
-│   │   │   ├── factory/               # User factory
-│   │   │   ├── grading/               # Grade calculation strategies
-│   │   │   ├── model/                 # JPA entities and enums
-│   │   │   ├── repository/            # Spring Data repositories
-│   │   │   ├── security/              # Authentication and JWT components
-│   │   │   ├── service/               # Application business logic
+│   │   │   ├── config/                
+│   │   │   ├── controller/            
+│   │   │   ├── dto/                  
+│   │   │   ├── exception/            
+│   │   │   ├── factory/              
+│   │   │   ├── grading/               
+│   │   │   ├── model/                 
+│   │   │   ├── repository/            
+│   │   │   ├── security/              
+│   │   │   ├── service/              
 │   │   │   └── ThesisTrackApplication.java
 │   │   └── resources/
 │   │       ├── static/
@@ -112,11 +112,7 @@ docker compose up -d db
 
 Set local admin credentials and a JWT secret in the current PowerShell session. Choose your own values:
 
-```powershell
-$env:ADMIN_EMAIL = "admin@example.com"
-$env:ADMIN_PASSWORD = "change-this-password"
-$env:JWT_SECRET = "replace-with-a-long-random-secret"
-```
+
 
 Start the application:
 
