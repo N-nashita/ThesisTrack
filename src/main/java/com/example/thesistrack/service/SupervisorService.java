@@ -23,12 +23,15 @@ public class SupervisorService {
     private final MilestoneRepository milestoneRepository;
     private final SubmissionRepository submissionRepository;
     private final EvaluationRepository evaluationRepository;
+    private final FinalResultRepository finalResultRepository;
 
     public List<AdviseeRow> advisees(String supervisorEmail) {
         return thesisRepository.findBySupervisorEmail(supervisorEmail).stream().map(t -> {
             List<Milestone> ms = milestoneRepository.findByThesisIdOrderByDeadlineAsc(t.getId());
             int approved = (int) ms.stream().filter(m -> m.getStatus() == MilestoneStatus.APPROVED).count();
-            return new AdviseeRow(t, ms.size(), approved);
+            String grade = finalResultRepository.findByThesisId(t.getId())
+                    .map(FinalResult::getGrade).orElse(null);
+            return new AdviseeRow(t, ms.size(), approved, grade);
         }).toList();
     }
 
@@ -44,8 +47,18 @@ public class SupervisorService {
     }
 
     @Transactional
+    public void updateTitle(Long thesisId, String supervisorEmail, String title) {
+        Thesis thesis = ownThesis(thesisId, supervisorEmail);
+        ensureOpen(thesis);
+        if (title == null || title.isBlank()) throw new BusinessRuleException("Thesis title is required");
+        thesis.setTitle(title.trim());
+        thesisRepository.save(thesis);
+    }
+
+    @Transactional
     public void saveMeeting(Long thesisId, String supervisorEmail, LocalDate date, LocalTime time) {
         Thesis thesis = ownThesis(thesisId, supervisorEmail);
+        ensureOpen(thesis);
         if (date == null || time == null) throw new BusinessRuleException("Meeting date and time are required");
         Meeting meeting = meetingRepository.findByThesisId(thesisId)
                 .orElseGet(() -> Meeting.builder().thesis(thesis).build());
@@ -58,6 +71,7 @@ public class SupervisorService {
     public void addMilestone(Long thesisId, String supervisorEmail, String title, String description,
                              LocalDate deadline, int totalMarks) {
         Thesis thesis = ownThesis(thesisId, supervisorEmail);
+        ensureOpen(thesis);
         check(title, deadline, totalMarks);
         milestoneRepository.save(Milestone.builder()
                 .thesis(thesis).title(title.trim()).description(description)
@@ -69,7 +83,8 @@ public class SupervisorService {
                                 LocalDate deadline, int totalMarks) {
         Milestone m = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone not found: " + milestoneId));
-        ownThesis(m.getThesis().getId(), supervisorEmail);
+        Thesis thesis = ownThesis(m.getThesis().getId(), supervisorEmail);
+        ensureOpen(thesis);
         check(title, deadline, totalMarks);
         boolean lowerThanGiven = evaluationRepository.findBySubmissionMilestoneId(milestoneId).stream()
                 .anyMatch(e -> e.getMarks() != null && e.getMarks() > totalMarks);
@@ -89,6 +104,12 @@ public class SupervisorService {
             throw new AccessDeniedException("This student is not your advisee");
         }
         return thesis;
+    }
+
+    private void ensureOpen(Thesis thesis) {
+        if (thesis.getStatus() == ThesisStatus.COMPLETED) {
+            throw new BusinessRuleException("This thesis is closed because the final result is published");
+        }
     }
 
     private void check(String title, LocalDate deadline, int totalMarks) {
