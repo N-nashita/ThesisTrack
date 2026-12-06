@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Profile')}"></head>
+<body>
+<nav th:replace="~{fragments :: navStudent}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>My Profile</h1>
+
+    <div class="two">
+        <div class="card">
+            <div class="profile-head">
+                <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(profile.name(), 0, 1))}">S</div>
+                <div>
+                    <h3 th:text="${profile.name()}"></h3>
+                    <span class="muted">Student</span>
+                </div>
+            </div>
+            <form th:action="@{/student/profile}" method="post">
+                <label>Name</label>
+                <input name="name" th:value="${profile.name()}" required>
+                <label>Email (cannot be changed)</label>
+                <input th:value="${profile.email()}" disabled>
+                <label>Research interest</label>
+                <textarea name="researchInterest" rows="3" placeholder="For example: machine learning, web security"
+                          th:text="${profile.researchInterest()}"></textarea>
+                <button class="btn" type="submit">Save profile</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Change password</h3>
+            <form th:action="@{/student/profile/password}" method="post">
+                <label>Current password</label>
+                <input type="password" name="currentPassword" required>
+                <label>New password (at least 6 characters)</label>
+                <input type="password" name="newPassword" minlength="6" required>
+                <label>Confirm new password</label>
+                <input type="password" name="confirmPassword" minlength="6" required>
+                <button class="btn" type="submit">Change password</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
