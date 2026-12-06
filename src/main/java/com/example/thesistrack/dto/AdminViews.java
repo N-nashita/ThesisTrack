@@ -7,4 +7,6 @@ public final class AdminViews {
                                 int maxStudents, long assigned) {
         public boolean full() { return assigned >= maxStudents; }
     }
+
+    public record StudentRow(String name, String email, String researchInterest) {}
 }

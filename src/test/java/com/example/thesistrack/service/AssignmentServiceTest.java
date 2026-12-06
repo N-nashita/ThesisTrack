@@ -34,7 +34,7 @@ class AssignmentServiceTest {
         when(thesisRepository.existsByStudentId(1L)).thenReturn(false);
         when(thesisRepository.countBySupervisorId(2L)).thenReturn(3L);
 
-        assertThrows(BusinessRuleException.class, () -> service.assign(1L, 2L, "T", "AI"));
+        assertThrows(BusinessRuleException.class, () -> service.assign(1L, 2L, "T"));
         verify(thesisRepository, never()).save(any());
     }
 }
