@@ -30,7 +30,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**", "/js/**", "/error", "/api/auth/**").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/error", "/api/auth/**",
+                          "/actuator/health/**", "/actuator/prometheus").permitAll()
                         .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/supervisor/**", "/api/supervisor/**").hasRole("SUPERVISOR")
                         .requestMatchers("/student/**", "/api/student/**").hasRole("STUDENT")

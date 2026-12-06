@@ -1,3 +1,4 @@
+
 services:
   db:
     image: postgres:16
@@ -6,11 +7,11 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - 5432
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
-  # Only starts with: docker compose --profile app up --build
+  # Starts only with: docker compose --profile app up
   app:
     build: .
     profiles: [app]
@@ -19,8 +20,28 @@ services:
     restart: on-failure
     environment:
       DB_URL: jdbc:postgresql://db:5432/thesistrack
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
     ports:
-      - 8081:8081
+      - "8081:8081"
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    depends_on:
+      - prometheus
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000"
 
 volumes:
   pgdata:
+  grafana-data:
