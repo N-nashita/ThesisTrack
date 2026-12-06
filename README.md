@@ -4,9 +4,69 @@ ThesisTrack is a web application for managing undergraduate thesis projects. It 
 
 ## System Architecture
 
-Save the supplied architecture image at `docs/images/ThesisTrack_System_Architecture.png`.
-
 ![ThesisTrack system architecture](docs/images/ThesisTrack_System_Architecture.png)
+
+
+## Project Structure
+
+```text
+ThesisTrack/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .mvn/
+│   └── wrapper/
+├── docs/                              
+│   └── images/
+│       └── ThesisTrack_System_Architecture.png
+├── monitoring/
+│   ├── grafana/
+│   │   └── provisioning/
+│   └── prometheus.yml
+├── src/
+│   ├── main/
+│   │   ├── java/com/example/thesistrack/
+│   │   │   ├── config/                # Security, grading, and data seeding
+│   │   │   ├── controller/            # Web and REST controllers
+│   │   │   ├── dto/                   # Request and response objects
+│   │   │   ├── exception/             # Application exceptions and handlers
+│   │   │   ├── factory/               # User factory
+│   │   │   ├── grading/               # Grade calculation strategies
+│   │   │   ├── model/                 # JPA entities and enums
+│   │   │   ├── repository/            # Spring Data repositories
+│   │   │   ├── security/              # Authentication and JWT components
+│   │   │   ├── service/               # Application business logic
+│   │   │   └── ThesisTrackApplication.java
+│   │   └── resources/
+│   │       ├── static/
+│   │       │   └── css/
+│   │       ├── templates/
+│   │       │   ├── admin/
+│   │       │   ├── student/
+│   │       │   ├── supervisor/
+│   │       │   ├── fragments.html
+│   │       │   └── login.html
+│   │       └── application.properties
+│   └── test/
+│       ├── java/com/example/thesistrack/  
+│       └── resources/
+│           └── application-test.properties
+├── uploads/                            
+├── .dockerignore
+├── .gitignore
+├── compose.yaml
+├── Dockerfile
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+```
+
+## Security and Deployment Notes
+
+- Do not use development credentials or the default JWT secret outside local development.
+- Supply secrets through the deployment environment; do not commit them to the repository.
+- Uploaded reports are stored under `UPLOAD_DIR`. The current Compose configuration does not mount that directory to persistent storage, so 
+
 
 ## Features
 
@@ -148,63 +208,5 @@ Run the test suite and verification build:
 
 GitHub Actions also runs Maven verification with Java 17 for pushes and pull requests to `develop`, `main`, and `master`.
 
-## Project Structure
-
-```text
-ThesisTrack/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── .mvn/
-│   └── wrapper/
-├── docs/                              # Add documentation images here
-│   └── images/
-│       └── ThesisTrack_System_Architecture.png
-├── monitoring/
-│   ├── grafana/
-│   │   └── provisioning/
-│   └── prometheus.yml
-├── src/
-│   ├── main/
-│   │   ├── java/com/example/thesistrack/
-│   │   │   ├── config/                # Security, grading, and data seeding
-│   │   │   ├── controller/            # Web and REST controllers
-│   │   │   ├── dto/                   # Request and response objects
-│   │   │   ├── exception/             # Application exceptions and handlers
-│   │   │   ├── factory/               # User factory
-│   │   │   ├── grading/               # Grade calculation strategies
-│   │   │   ├── model/                 # JPA entities and enums
-│   │   │   ├── repository/            # Spring Data repositories
-│   │   │   ├── security/              # Authentication and JWT components
-│   │   │   ├── service/               # Application business logic
-│   │   │   └── ThesisTrackApplication.java
-│   │   └── resources/
-│   │       ├── static/
-│   │       │   └── css/
-│   │       ├── templates/
-│   │       │   ├── admin/
-│   │       │   ├── student/
-│   │       │   ├── supervisor/
-│   │       │   ├── fragments.html
-│   │       │   └── login.html
-│   │       └── application.properties
-│   └── test/
-│       ├── java/com/example/thesistrack/  # Unit and integration tests
-│       └── resources/
-│           └── application-test.properties
-├── uploads/                            # Uploaded thesis reports
-├── .dockerignore
-├── .gitignore
-├── compose.yaml
-├── Dockerfile
-├── mvnw
-├── mvnw.cmd
-└── pom.xml
-```
-
-## Security and Deployment Notes
-
-- Do not use development credentials or the default JWT secret outside local development.
-- Supply secrets through the deployment environment; do not commit them to the repository.
-- Uploaded reports are stored under `UPLOAD_DIR`. The current Compose configuration does not mount that directory to persistent storage, so configure a persistent volume before relying on Docker uploads.
+configure a persistent volume before relying on Docker uploads.
 - The application uses JPA schema auto-update for development. Use an appropriate schema migration and backup strategy for production.
