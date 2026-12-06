@@ -24,20 +24,26 @@
                     </select>
                 </div>
             </div>
-            <div class="two">
-                <div><label>Thesis title</label><input name="title"></div>
-                <div><label>Research area</label><input name="researchArea"></div>
-            </div>
+            <label>Thesis title</label>
+            <input name="title">
             <button class="btn" type="submit">Assign</button>
         </form>
     </div>
     <div class="card">
         <h3>Current assignments</h3>
-        <table>
-            <tr><th>Student</th><th>Supervisor</th><th>Thesis</th><th>Area</th></tr>
+        <p class="muted" th:if="${theses.isEmpty()}">No assignment yet.</p>
+        <table th:unless="${theses.isEmpty()}">
+            <tr><th>Student</th><th>Supervisor</th><th>Thesis</th><th></th></tr>
             <tr th:each="t : ${theses}">
-                <td th:text="${t.student.name}"></td><td th:text="${t.supervisor.name}"></td>
-                <td th:text="${t.title}"></td><td th:text="${t.researchArea}"></td>
+                <td th:text="${t.student.name}"></td>
+                <td th:text="${t.supervisor.name}"></td>
+                <td th:text="${t.title}"></td>
+                <td>
+                    <form th:action="@{/admin/assign/{id}/delete(id=${t.id})}" method="post" style="margin:0"
+                          onsubmit="return confirm('Delete this assignment? Its milestones, reports and result will also be deleted.')">
+                        <button class="btn red" type="submit">Delete</button>
+                    </form>
+                </td>
             </tr>
         </table>
     </div>

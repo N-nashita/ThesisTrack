@@ -32,7 +32,7 @@ public class AdminController {
 
     @GetMapping("/students")
     public String students(Model model) {
-        model.addAttribute("students", accounts.getAllStudents());
+        model.addAttribute("students", assignments.studentRows());
         return "admin/students";
     }
 
@@ -70,9 +70,14 @@ public class AdminController {
 
     @PostMapping("/assign")
     public String assign(@RequestParam Long studentId, @RequestParam Long supervisorId,
-                         @RequestParam(required = false) String title,
-                         @RequestParam(required = false) String researchArea, RedirectAttributes ra) {
+                         @RequestParam(required = false) String title, RedirectAttributes ra) {
         return Flash.run(ra, "Supervisor assigned", "/admin/assign",
-                () -> assignments.assign(studentId, supervisorId, title, researchArea));
+                () -> assignments.assign(studentId, supervisorId, title));
+    }
+
+    @PostMapping("/assign/{thesisId}/delete")
+    public String unassign(@PathVariable Long thesisId, RedirectAttributes ra) {
+        return Flash.run(ra, "Assignment deleted", "/admin/assign",
+                () -> assignments.unassign(thesisId));
     }
 }
