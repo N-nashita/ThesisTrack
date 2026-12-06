@@ -9,16 +9,33 @@
     <div class="card">
         <p class="muted" th:if="${advisees.isEmpty()}">No student assigned to you yet.</p>
         <table th:unless="${advisees.isEmpty()}">
-            <tr><th>Student</th><th>Thesis</th><th>Area</th><th>Progress</th><th></th></tr>
+            <tr><th>Student</th><th>Thesis</th><th>Progress</th><th>Result</th><th></th></tr>
             <tr th:each="a : ${advisees}">
                 <td th:text="${a.thesis().student.name}"></td>
-                <td th:text="${a.thesis().title}"></td>
-                <td th:text="${a.thesis().researchArea}"></td>
+                <td>
+                    <span th:text="${a.thesis().title}"></span>
+                    <details th:unless="${a.closed()}" style="margin-top:6px">
+                        <summary class="btn light" style="list-style:none;display:inline-block;padding:4px 12px;font-size:13px">Edit</summary>
+                        <form th:action="@{/supervisor/thesis/{id}/title(id=${a.thesis().id})}" method="post" style="margin-top:8px">
+                            <input name="title" th:value="${a.thesis().title}" required>
+                            <button class="btn" type="submit">Save</button>
+                        </form>
+                    </details>
+                </td>
                 <td>
                     <div class="bar"><i th:style="'width:' + ${a.percent()} + '%'"></i></div>
                     <small class="muted" th:text="${a.approved()} + ' / ' + ${a.total()} + ' approved'"></small>
                 </td>
-                <td><a class="btn light" th:href="@{/supervisor/thesis/{id}(id=${a.thesis().id})}">Open</a></td>
+                <td>
+                    <span class="badge badge-approved" th:if="${a.grade() != null}" th:text="${a.grade()}"></span>
+                    <span class="muted" th:if="${a.grade() == null}">-</span>
+                </td>
+                <td>
+                    <a class="btn light" th:unless="${a.closed()}"
+                       th:href="@{/supervisor/thesis/{id}(id=${a.thesis().id})}">Open</a>
+                    <button class="btn light" type="button" th:if="${a.closed()}" disabled
+                            style="opacity:.55;cursor:not-allowed">Closed</button>
+                </td>
             </tr>
         </table>
     </div>

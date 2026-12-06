@@ -35,6 +35,9 @@ public class ReviewService {
                        Integer marks, boolean approve) {
         Submission s = ownSubmission(submissionId, supervisorEmail);
         Milestone m = s.getMilestone();
+        if (m.getThesis().getStatus() == ThesisStatus.COMPLETED) {
+            throw new BusinessRuleException("This thesis is closed because the final result is published");
+        }
 
         Submission latest = submissionRepository.findFirstByMilestoneIdOrderByVersionDesc(m.getId()).orElseThrow();
         if (!latest.getId().equals(s.getId())) {

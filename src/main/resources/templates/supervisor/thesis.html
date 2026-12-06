@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Thesis')}"></head>
+<body>
+<nav th:replace="~{fragments :: navSupervisor}"></nav>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1 th:text="${view.thesis().student.name}"></h1>
+    <p class="muted" th:text="${view.thesis().title} + ' | ' + ${view.thesis().researchArea}"></p>
+
+    <div class="two">
+        <div class="card">
+            <h3>Meeting</h3>
+            <p th:if="${view.meeting() != null}"
+               th:text="'Next meeting: ' + ${#temporals.format(view.meeting().meetingDate, 'dd MMM yyyy')} + ' at ' + ${view.meeting().meetingTime}"></p>
+            <p class="muted" th:if="${view.meeting() == null}">No meeting scheduled.</p>
+            <form th:action="@{/supervisor/thesis/{id}/meeting(id=${view.thesis().id})}" method="post">
+                <div class="two">
+                    <div><label>Date</label><input type="date" name="date" required></div>
+                    <div><label>Time</label><input type="time" name="time" required></div>
+                </div>
+                <button class="btn" type="submit">Set / update meeting</button>
+            </form>
+        </div>
+        <div class="card">
+            <h3>New milestone</h3>
+            <form th:action="@{/supervisor/thesis/{id}/milestones(id=${view.thesis().id})}" method="post">
+                <label>Title</label><input name="title" required>
+                <label>Description / instructions</label><textarea name="description" rows="2"></textarea>
+                <div class="two">
+                    <div><label>Deadline</label><input type="date" name="deadline" required></div>
+                    <div><label>Maximum marks</label><input type="number" name="totalMarks" min="1" value="20" required></div>
+                </div>
+                <button class="btn" type="submit">Add milestone</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Milestones</h3>
+        <p class="muted" th:if="${view.rows().isEmpty()}">No milestone yet.</p>
+        <table th:unless="${view.rows().isEmpty()}">
+            <tr><th>Milestone</th><th>Deadline</th><th>Marks</th><th>Status</th><th>Latest report</th></tr>
+            <th:block th:each="row : ${view.rows()}">
+                <tr>
+                    <td><b th:text="${row.milestone().title}"></b></td>
+                    <td th:text="${#temporals.format(row.milestone().deadline, 'dd MMM yyyy')}"></td>
+                    <td th:text="${(row.evaluation() != null and row.evaluation().marks != null ? row.evaluation().marks : '-') + ' / ' + row.milestone().totalMarks}"></td>
+                    <td><span class="badge" th:classappend="'badge-' + ${row.milestone().status.name().toLowerCase()}" th:text="${row.milestone().status.label()}"></span></td>
+                    <td>
+                        <span class="muted" th:if="${row.latest() == null}">Not submitted</span>
+                        <span th:if="${row.latest() != null}">
+                            <span th:text="'v' + ${row.latest().version} + ' '"></span>
+                            <a th:href="@{/submissions/{id}/download(id=${row.latest().id})}">Download</a>
+                            <a class="btn light" th:href="@{/supervisor/submissions/{id}(id=${row.latest().id})}">Review</a>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="5">
+                        <details>
+                            <summary>Edit milestone</summary>
+                            <form th:action="@{/supervisor/milestones/{id}/update(id=${row.milestone().id})}" method="post" style="margin-top:10px">
+                                <input type="hidden" name="thesisId" th:value="${view.thesis().id}">
+                                <input name="title" th:value="${row.milestone().title}" required>
+                                <textarea name="description" rows="2" th:text="${row.milestone().description}"></textarea>
+                                <div class="two">
+                                    <input type="date" name="deadline" th:value="${row.milestone().deadline}" required>
+                                    <input type="number" name="totalMarks" min="1" th:value="${row.milestone().totalMarks}" required>
+                                </div>
+                                <button class="btn" type="submit">Save changes</button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+            </th:block>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -27,6 +27,7 @@ class SupervisorServiceTest {
     @Mock MilestoneRepository milestoneRepository;
     @Mock SubmissionRepository submissionRepository;
     @Mock EvaluationRepository evaluationRepository;
+    @Mock FinalResultRepository finalResultRepository;
     @InjectMocks SupervisorService service;
 
     private Thesis thesis() {
@@ -83,5 +84,31 @@ class SupervisorServiceTest {
 
         assertThrows(BusinessRuleException.class,
                 () -> service.updateMilestone(10L, "t@x.com", "M", "d", LocalDate.now(), 10));
+    }
+
+    @Test
+    void updateTitle_completedThesis_isRejected() {
+        Thesis t = thesis();
+        t.setStatus(ThesisStatus.COMPLETED);
+        when(thesisRepository.findById(1L)).thenReturn(Optional.of(t));
+
+        assertThrows(BusinessRuleException.class,
+                () -> service.updateTitle(1L, "t@x.com", "New title"));
+        verify(thesisRepository, never()).save(any());
+    }
+
+    @Test
+    void advisees_completedThesis_includesGrade() {
+        Thesis t = thesis();
+        t.setStatus(ThesisStatus.COMPLETED);
+        FinalResult result = FinalResult.builder().grade("A+").build();
+        when(thesisRepository.findBySupervisorEmail("t@x.com")).thenReturn(List.of(t));
+        when(milestoneRepository.findByThesisIdOrderByDeadlineAsc(1L)).thenReturn(List.of());
+        when(finalResultRepository.findByThesisId(1L)).thenReturn(Optional.of(result));
+
+        var advisees = service.advisees("t@x.com");
+
+        assertEquals("A+", advisees.get(0).grade());
+        assertTrue(advisees.get(0).closed());
     }
 }

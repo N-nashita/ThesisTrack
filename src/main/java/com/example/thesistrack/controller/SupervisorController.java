@@ -62,6 +62,13 @@ public class SupervisorController {
                 () -> supervisorService.updateMilestone(milestoneId, me.getName(), title, description, deadline, totalMarks));
     }
 
+    @PostMapping("/thesis/{id}/title")
+    public String updateTitle(@PathVariable Long id, Principal me, @RequestParam String title,
+                              RedirectAttributes ra) {
+        return Flash.run(ra, "Thesis title updated", "/supervisor/dashboard",
+                () -> supervisorService.updateTitle(id, me.getName(), title));
+    }
+
     @GetMapping("/submissions/{id}")
     public String reviewPage(@PathVariable Long id, Principal me, Model model) {
         model.addAttribute("view", reviewService.reviewView(id, me.getName()));
